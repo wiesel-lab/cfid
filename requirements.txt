@@ -1,0 +1,12 @@
+# The metric (src/metrics.py) needs only TensorFlow. The original code was written for
+# TensorFlow 2.4; the image scripts use PyTorch, OpenCV and Numba.
+tensorflow
+numpy
+scipy
+matplotlib
+torch
+torchvision
+opencv-python
+numba
+tqdm
+Pillow

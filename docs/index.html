@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional Frechet Inception Distance</title>
+<meta name="description" content="CFID: a conditional version of the Frechet Inception Distance for evaluating conditional generative models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' },
+    options: { renderActions: { addMenu: [] } }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --ink: #1a1f2b;
+    --muted: #5b6472;
+    --paper: #ffffff;
+    --wash: #f5f6f8;
+    --accent: #1d4ed8;      /* link/button color — change to your lab color */
+    --rule: #e3e6ea;
+    --maxw: 780px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 120px 0 96px; text-align: center; }
+  h1 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    line-height: 1.2;
+    margin-bottom: 18px;
+  }
+  .authors { font-size: 1.05rem; margin-bottom: 6px; }
+  .authors a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  .authors a:hover { border-color: var(--accent); color: var(--accent); }
+  .affil { color: var(--muted); font-size: 0.95rem; margin-bottom: 4px; }
+  .venue { color: var(--muted); font-size: 0.95rem; font-style: italic; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+  .links a {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .links a:hover { background: var(--accent); }
+
+  figure.teaser { margin: 30px 0 0; text-align: center; }
+  figure.teaser img { max-width: 100%; border-radius: 8px; }
+  figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+
+  section { padding: 56px 0 96px; border-top: 1px solid var(--rule); }
+  h2 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.45rem;
+    margin-bottom: 14px;
+  }
+  section p + p { margin-top: 14px; }
+  section figure.teaser { margin: 24px 0 4px; }
+  section figure.teaser + p { margin-top: 24px; }
+
+  .abstract { background: var(--wash); border-radius: 10px; padding: 24px 28px; margin: 6px 0; }
+
+  pre.bibtex {
+    background: var(--wash);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 20px 22px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  footer { padding: 30px 0 48px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; text-align: center; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 600px) {
+    header { padding: 56px 0 56px; }
+    section { padding: 34px 0 56px; }
+    .abstract { padding: 18px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>Conditional Frechet Inception Distance</h1>
+  <p class="authors">
+    Michael Soloveitchik,
+    Tzvi Diskin,
+    Efrat Morin,
+    <a href="https://www.cs.huji.ac.il/~amiw/">Ami Wiesel</a>
+  </p>
+  <p class="affil">The Hebrew University of Jerusalem</p>
+  <p class="venue">arXiv, 2021</p>
+
+  <nav class="links">
+    <a href="https://arxiv.org/abs/2103.11521">Paper (arXiv)</a>
+    <a href="https://github.com/wiesel-lab/cfid">Code</a>
+  </nav>
+
+  <figure class="teaser">
+    <img src="static/teaser.png" alt="Graphical models of the marginal, restricted and conditional distances">
+    <figcaption>The three distances compare the output \(y\) and the generated output \(\hat y\) through their marginals (FID), through independent inputs of the same distribution (RFID), or given the same input \(x\) (CFID).</figcaption>
+  </figure>
+</header>
+
+<section class="wrap">
+  <h2>Abstract</h2>
+  <div class="abstract">
+    <p>We consider distance functions between conditional distributions. We focus
+    on the Wasserstein metric and its Gaussian case known as the Frechet Inception
+    Distance (FID). We develop conditional versions of these metrics, analyze their
+    relations and provide a closed form solution to the conditional FID (CFID)
+    metric. We numerically compare the metrics in the context of performance
+    evaluation of modern conditional generative models. Our results show the
+    advantages of CFID compared to the classical FID and mean squared error (MSE)
+    measures. In contrast to FID, CFID is useful in identifying failures where
+    realistic outputs which are not related to their inputs are generated. On the
+    other hand, compared to MSE, CFID is useful in identifying failures where a
+    single realistic output is generated even though there is a diverse set of
+    equally probable outputs.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Method</h2>
+  <p>A conditional generative model should produce outputs \(\hat y\) whose
+  distribution given the input \(x\) matches that of the true outputs \(y\). FID
+  compares only the marginal distributions of \(y\) and \(\hat y\), so a model
+  that ignores its input can still score well. CFID is the Wasserstein distance
+  between the conditional distributions in the Gaussian case. With means \(m\) and
+  (cross-)covariances \(C\) of the embedded inputs and outputs, it has the closed
+  form</p>
+  $$\begin{aligned}\mathrm{CFID} = {} & \|m_y - m_{\hat y}\|^2 + \mathrm{Tr}\big[(C_{yx} - C_{\hat y x})C_{xx}^{-1}(C_{xy} - C_{x\hat y})\big] \\ & + \mathrm{Tr}\Big[C_{yy|x} + C_{\hat y\hat y|x} - 2\big(C_{yy|x}^{1/2}C_{\hat y\hat y|x}C_{yy|x}^{1/2}\big)^{1/2}\Big],\end{aligned}$$
+  <p>where \(C_{yy|x} = C_{yy} - C_{yx}C_{xx}^{-1}C_{xy}\), and likewise for
+  \(\hat y\). The paper also studies RFID, a restricted version in which the two
+  outputs come from independent inputs with the same distribution.</p>
+</section>
+
+<section class="wrap">
+  <h2>Results</h2>
+  <p>On a CelebA rotation task, the unpaired MUNIT model attains a better FID than
+  the paired Pix2Pix model, because its outputs are realistic, but they ignore
+  the input; CFID ranks Pix2Pix better. On Edges2Shoes, an Augmented CycleGAN
+  with a fixed latent input, which generates a single output for each input, has
+  the best MSE and PSNR but a poor CFID; with random latent inputs, the model
+  produces diverse outputs and a better CFID.</p>
+</section>
+
+<section class="wrap">
+  <h2>Citation</h2>
+<pre class="bibtex">@misc{soloveitchik2021conditional,
+  title         = {Conditional Frechet Inception Distance},
+  author        = {Soloveitchik, Michael and Diskin, Tzvi and Morin, Efrat and Wiesel, Ami},
+  year          = {2021},
+  eprint        = {2103.11521},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG}
+}</pre>
+</section>
+
+<footer class="wrap">
+  <p><a href="https://www.cs.huji.ac.il/~amiw/">Wiesel Lab</a> · The Hebrew University of Jerusalem</p>
+</footer>
+
+</body>
+</html>
